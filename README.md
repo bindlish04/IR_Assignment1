@@ -45,9 +45,16 @@ python -c "import nltk; nltk.download('punkt'); nltk.download('punkt_tab'); nltk
 
 ## Run the application
 
+From the project root (the folder that contains `app.py` and `src/`):
+
 ```bash
+python scripts/verify_project.py   # optional check
 streamlit run app.py
 ```
+
+Or: `./run.sh` (macOS/Linux) / `run.bat` (Windows).
+
+If you see `No module named 'src.indexing'`, your clone is missing files — see **GROUP_INSTRUCTIONS.md** §10.
 
 Open the URL shown in the terminal (typically http://localhost:8501).
 

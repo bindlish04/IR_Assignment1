@@ -10,35 +10,66 @@ import sys
 import time
 from pathlib import Path
 
+# Path setup must run before other local imports (supports any cwd if app.py path is correct).
+_APP_ROOT = Path(__file__).resolve().parent
+if str(_APP_ROOT) not in sys.path:
+    sys.path.insert(0, str(_APP_ROOT))
+from src.path_setup import setup_paths, verify_project_files  # noqa: E402
+
+ROOT = setup_paths()
+verify_project_files()
+
 import pandas as pd
 import streamlit as st
 
-ROOT = Path(__file__).resolve().parent
-sys.path.insert(0, str(ROOT))
-
-from src.indexing import (  # noqa: E402
-    build_biword_index,
-    build_positional_index,
-    phrase_search_biword,
-    phrase_search_positional,
-    rank_by_tf,
-)
-from src.preprocessing import (  # noqa: E402
-    average_query_similarity,
-    build_inverted_index,
-    preprocess_document,
-    tokenize,
-)
-from src.tolerant_retrieval import (  # noqa: E402
-    build_phonetic_index,
-    edit_distance,
-    kgram_spelling_correction,
-    phonetic_correction,
-    spelling_correction,
-    wildcard_search,
-)
-from src.datasets import DATASET_INFO, load_default_documents  # noqa: E402
-from src.trees import BinarySearchTree, BTree, benchmark_tree_search  # noqa: E402
+try:
+    from indexing import (  # noqa: E402
+        build_biword_index,
+        build_positional_index,
+        phrase_search_biword,
+        phrase_search_positional,
+        rank_by_tf,
+    )
+    from preprocessing import (  # noqa: E402
+        average_query_similarity,
+        build_inverted_index,
+        preprocess_document,
+        tokenize,
+    )
+    from tolerant_retrieval import (  # noqa: E402
+        build_phonetic_index,
+        edit_distance,
+        kgram_spelling_correction,
+        phonetic_correction,
+        spelling_correction,
+        wildcard_search,
+    )
+    from datasets import DATASET_INFO, load_default_documents  # noqa: E402
+    from trees import BinarySearchTree, BTree, benchmark_tree_search  # noqa: E402
+except ImportError:
+    from src.indexing import (  # noqa: E402
+        build_biword_index,
+        build_positional_index,
+        phrase_search_biword,
+        phrase_search_positional,
+        rank_by_tf,
+    )
+    from src.preprocessing import (  # noqa: E402
+        average_query_similarity,
+        build_inverted_index,
+        preprocess_document,
+        tokenize,
+    )
+    from src.tolerant_retrieval import (  # noqa: E402
+        build_phonetic_index,
+        edit_distance,
+        kgram_spelling_correction,
+        phonetic_correction,
+        spelling_correction,
+        wildcard_search,
+    )
+    from src.datasets import DATASET_INFO, load_default_documents  # noqa: E402
+    from src.trees import BinarySearchTree, BTree, benchmark_tree_search  # noqa: E402
 
 st.set_page_config(page_title="IR Assignment System", layout="wide")
 st.title("Information Retrieval System")
@@ -247,18 +278,18 @@ with tab_prep:
     steps.append(("Raw tokens", tokenize(text)))
 
     if opts["apply_hyphen"]:
-        from src.preprocessing import handle_hyphens
+        from preprocessing import handle_hyphens
 
         text = handle_hyphens(text)
         steps.append(("After hyphen handling", tokenize(text)))
 
     if opts["apply_lower"]:
-        from src.preprocessing import lowercase_tokens
+        from preprocessing import lowercase_tokens
 
         steps.append(("After lowercasing", lowercase_tokens(tokenize(text))))
 
     if opts["apply_stop"]:
-        from src.preprocessing import remove_stopwords
+        from preprocessing import remove_stopwords
 
         prev = steps[-1][1] if steps else tokenize(text)
         steps.append(("After stop word removal", remove_stopwords(prev)))
@@ -315,7 +346,7 @@ with tab_stem:
 
     st.subheader("Example transformations")
     examples = ["running", "studies", "playing", "government", "medical"]
-    from src.preprocessing import lemmatize_tokens, stem_tokens
+    from preprocessing import lemmatize_tokens, stem_tokens
 
     ex_df = pd.DataFrame(
         {
